@@ -1,7 +1,7 @@
 /* Service worker: guarda la app en el dispositivo para que funcione sin conexión.
    IMPORTANTE: cada vez que cambies algo, sube el número de VERSION (v1 → v2…)
    para que los alumnos reciban la versión nueva. */
-const VERSION = "aula-arte-v3";
+const VERSION = "aula-arte-v4";
 const ARCHIVOS = [
   "./", "./index.html", "./estilos.css", "./js/app.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png",
@@ -67,6 +67,24 @@ const ARCHIVOS = [
   "./img/islamico/mezquita-cordoba.jpg",
   "./img/islamico/santa-sofia.jpg",
   "./img/islamico/torre-san-martin.jpg",
+  "./datos/arte-romanico.js",
+  "./img/esquemas-romanico/camino.jpg",
+  "./img/esquemas-romanico/conques.jpg",
+  "./img/esquemas-romanico/planta-fromista.jpg",
+  "./img/esquemas-romanico/planta-santiago.jpg",
+  "./img/esquemas-romanico/portada.jpg",
+  "./img/esquemas-romanico/seccion.jpg",
+  "./img/esquemas-romanico/tetramorfo.jpg",
+  "./img/romanico/conques.jpg",
+  "./img/romanico/durham.jpg",
+  "./img/romanico/espira.jpg",
+  "./img/romanico/fromista.jpg",
+  "./img/romanico/pisa.jpg",
+  "./img/romanico/portico-gloria.jpg",
+  "./img/romanico/san-sernin.jpg",
+  "./img/romanico/santiago.jpg",
+  "./img/romanico/silos-duda.jpg",
+  "./img/romanico/tahull.jpg",
 ];
 
 self.addEventListener("install", (e) => {

@@ -76,8 +76,14 @@
       explicacion: (explicacion || (o.nombre + " (" + (o.autorCorto || o.autor) + ", " + o.fecha + "). " + o.clave)).replace(/\.\./g, ".")
     };
   }
+  // Las demás obras. Con mismoTipo, solo las del mismo tipo; si hay menos de 3,
+  // se completan con obras de otros tipos para que siempre haya 4 opciones.
   function otras(act, o, mismoTipo) {
-    return act.obras.filter(function (x) { return x.id !== o.id && (!mismoTipo || x.tipo === o.tipo); });
+    var resto = act.obras.filter(function (x) { return x.id !== o.id; });
+    if (!mismoTipo) return resto;
+    var mismo = resto.filter(function (x) { return x.tipo === o.tipo; });
+    if (mismo.length >= 3) return mismo;
+    return mismo.concat(barajar(resto.filter(function (x) { return x.tipo !== o.tipo; })).slice(0, 3 - mismo.length));
   }
 
   var GEN = {
@@ -163,7 +169,9 @@
       });
     }
     var conAutor = function (o) { return !!o.autorCorto; };
-    var noSevero = function (o) { return o.periodo !== "Estilo severo"; };
+    // Obras sin etapa clara en los apuntes (sinEtapa: true) no salen en las preguntas de etapas
+    var conEtapa = function (o) { return !o.sinEtapa; };
+    var noSevero = function (o) { return conEtapa(o) && o.periodo !== "Estilo severo"; };
 
     if (modo === "obras" || modo === "mezcla") {
       if (nivel === "basico") { obrasCon("obra", null, false); obrasCon("imagenes", null, false); }
@@ -172,8 +180,8 @@
     }
     if (modo === "etapas" || modo === "mezcla") {
       if (nivel === "basico") obrasCon("periodoAmplio", noSevero);
-      if (nivel === "normal") obrasCon("periodo");
-      if (nivel === "extremo") obrasCon("fecha");
+      if (nivel === "normal") obrasCon("periodo", conEtapa);
+      if (nivel === "extremo") obrasCon("fecha", conEtapa);
       textos("etapas");
     }
     if (modo === "estilo" || modo === "mezcla") {
@@ -370,7 +378,7 @@
       '<div class="greca" aria-hidden="true"></div><div class="galeria">';
     act.obras.forEach(function (o) {
       html += '<button class="tarjeta ficha-mini" data-ir="#/a/' + esc(id) + '/fichas/' + esc(o.id) + '">' +
-        '<img src="' + esc(imgObra(act, o)) + '" alt="" loading="lazy"><div><h3>' + esc(o.nombre) + '</h3><p>' + esc(o.periodo) + '</p></div></button>';
+        '<img src="' + esc(imgObra(act, o)) + '" alt="" loading="lazy"><div><h3>' + esc(o.nombre) + '</h3><p>' + esc(o.periodo) + (o.pau ? ' · PAU' : '') + '</p></div></button>';
     });
     html += '</div></main>';
     return html;
@@ -393,7 +401,9 @@
       '<dt>Fecha</dt><dd>' + esc(o.fecha) + '</dd>' +
       '<dt>Etapa</dt><dd>' + esc(o.periodo) + '</dd>' +
       '<dt>Lugar</dt><dd>' + esc(o.lugar) + '</dd>' +
-      '<dt>Rasgo</dt><dd>' + esc(o.rasgo) + '</dd></dl>' +
+      '<dt>Rasgo</dt><dd>' + esc(o.rasgo) + '</dd>' +
+      (o.pau === undefined ? '' : '<dt>PAU</dt><dd>' + (o.pau ? 'Obra del listado oficial' : 'Obra de apoyo (no está en el listado)') + '</dd>') +
+      '</dl>' +
       '<p class="clave">' + esc(o.clave) + '</p>' +
       (o.nota ? '<p class="nota-obra">' + esc(o.nota) + '</p>' : '') +
       '<p class="credito">' + esc(creditoObra(o)) + ' · <a href="' + esc(o.foto.url) + '" target="_blank" rel="noopener">ver original</a></p>' +
