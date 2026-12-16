@@ -10,6 +10,9 @@
 
    Esta actividad tiene "preguntasFijas: true": la app NO crea preguntas
    automáticas con las obras; solo usa las de la lista "preguntas".
+   Con "partidaDirecta: true", al tocar la actividad empieza directamente
+   una partida con las 75 preguntas, sin elegir juego; "nivelFijo" pone
+   la partida en nivel Extremo (el nivel de cada pregunta no cambia).
    Las "obras" sirven para las fichas, los créditos y las fotos de las
    preguntas (campo "obra" de cada pregunta).
    ===================================================================== */
@@ -18,10 +21,12 @@ window.ACTIVIDADES = window.ACTIVIDADES || {};
 
 window.ACTIVIDADES["repaso-general"] = {
   titulo: "Repaso general",
-  subtitulo: "Griego, romano, islámico y románico · 75 preguntas",
+  subtitulo: "75 preguntas seguidas · nivel Extremo",
   carpetaImagenes: "img/",
   portada: "griego-partenon",
   preguntasFijas: true,
+  partidaDirecta: true,
+  nivelFijo: "extremo",
 
   descModos: {
     obras: "30 fotos de obras de las cuatro unidades",

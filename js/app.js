@@ -198,11 +198,16 @@
     return res;
   }
 
-  // Preguntas por partida. 0 = todas (solo en actividades con "preguntasFijas")
+  // Preguntas por partida. Las actividades con "partidaDirecta" se juegan enteras (0 = todas).
   function cuantasPara(act) {
+    if (act.partidaDirecta) return 0;
     var n = leer("cuantas", 10);
-    return n === 0 && !act.preguntasFijas ? 10 : n;
+    return n === 20 ? 20 : 10;
   }
+  // Nivel de la partida: el fijo de la actividad ("nivelFijo") o el que eligió el alumno
+  function nivelPara(act) { return act.nivelFijo || leer("nivel", "normal"); }
+  // Adónde vuelve el alumno al salir de una partida o de las fichas
+  function inicioDe(actId) { return ACTIVIDADES[actId].partidaDirecta ? "#/" : "#/a/" + actId; }
 
   function crearRonda(act, modo, nivel, cuantas) {
     if (!cuantas) cuantas = Infinity;
@@ -239,7 +244,9 @@
       var a = ACTIVIDADES[id];
       var obraPortada = (a.obras || []).filter(function (o) { return o.id === a.portada; })[0] || (a.obras || [])[0];
       var portada = obraPortada ? imgObra(a, obraPortada) : "";
-      html += '<button class="tarjeta actividad" data-ir="#/a/' + esc(id) + '">' +
+      // "partidaDirecta": la tarjeta abre directamente la partida, sin elegir juego ni nivel
+      var destino = a.partidaDirecta ? "#/a/" + id + "/jugar/mezcla" : "#/a/" + id;
+      html += '<button class="tarjeta actividad" data-ir="' + esc(destino) + '">' +
         (portada ? '<img src="' + esc(portada) + '" alt="">' : "") +
         '<div><h3>' + esc(a.titulo) + '</h3><p>' + esc(a.subtitulo || "") + '</p></div></button>';
     });
@@ -265,8 +272,8 @@
         esc(n.nombre) + '<small>' + esc(n.desc) + '</small></button>';
     });
     html += '</div><div class="opciones-ronda">Preguntas por partida:';
-    (act.preguntasFijas ? [10, 20, 0] : [10, 20]).forEach(function (n) {
-      html += '<button data-cuantas="' + n + '" aria-pressed="' + (n === cuantas) + '">' + (n || "Todas") + '</button>';
+    [10, 20].forEach(function (n) {
+      html += '<button data-cuantas="' + n + '" aria-pressed="' + (n === cuantas) + '">' + n + '</button>';
     });
     html += '</div><h2 class="seccion">Elige un juego</h2><div class="lista">';
     MODOS.forEach(function (m) {
@@ -360,7 +367,7 @@
     }
 
     var html = '<main class="pantalla estrecha" style="--nivel:' + colorNivel(p.nivel) + '">' +
-      '<div class="barra"><button class="boton-icono" data-ir="#/a/' + esc(p.actId) + '" aria-label="Volver">‹</button><h2>Resultado</h2></div>' +
+      '<div class="barra"><button class="boton-icono" data-ir="' + esc(inicioDe(p.actId)) + '" aria-label="Volver">‹</button><h2>Resultado</h2></div>' +
       '<div class="tarjeta resultado">' +
       '<div class="nota">' + p.aciertos + '<small> / ' + total + '</small></div>' +
       '<div class="estrellas" aria-label="' + estrellas + ' de 3 estrellas">' + "★★★".slice(0, estrellas) + '<span style="opacity:.25">' + "★★★".slice(0, 3 - estrellas) + '</span></div>' +
@@ -387,7 +394,7 @@
   function pantallaFichas(id) {
     var act = ACTIVIDADES[id];
     var html = '<main class="pantalla">' +
-      '<div class="barra"><button class="boton-icono" data-ir="#/a/' + esc(id) + '" aria-label="Volver">‹</button><h2>Fichas · ' + esc(act.titulo) + '</h2></div>' +
+      '<div class="barra"><button class="boton-icono" data-ir="' + esc(inicioDe(id)) + '" aria-label="Volver">‹</button><h2>Fichas · ' + esc(act.titulo) + '</h2></div>' +
       '<div class="greca" aria-hidden="true"></div><div class="galeria">';
     act.obras.forEach(function (o) {
       html += '<button class="tarjeta ficha-mini" data-ir="#/a/' + esc(id) + '/fichas/' + esc(o.id) + '">' +
@@ -500,6 +507,9 @@
         html = pantallaJuego();
       } else if (partes[2] === "fichas") {
         html = partes[3] ? pantallaFicha(id, partes[3]) : pantallaFichas(id);
+      } else if (ACTIVIDADES[id].partidaDirecta) {
+        partida = null;
+        html = pantallaInicio();
       } else {
         partida = null;
         html = pantallaActividad(id);
@@ -507,6 +517,7 @@
     } else if (partes[0] === "creditos") {
       html = pantallaCreditos();
     } else {
+      partida = null;
       html = pantallaInicio();
     }
     app.innerHTML = html;
@@ -518,7 +529,7 @@
   }
 
   function nuevaPartida(actId, modo, preguntas) {
-    var nivel = leer("nivel", "normal");
+    var nivel = nivelPara(ACTIVIDADES[actId]);
     partida = {
       actId: actId, modo: modo, nivel: nivel,
       preguntas: preguntas || crearRonda(ACTIVIDADES[actId], modo, nivel, cuantasPara(ACTIVIDADES[actId])),
@@ -570,7 +581,7 @@
 
     if (b.hasAttribute("data-salir") && partida) {
       if (partida.i === 0 && !partida.respondida || confirm("¿Salir de la partida? Se perderá el progreso.")) {
-        ir("#/a/" + partida.actId);
+        ir(inicioDe(partida.actId));
       }
       return;
     }

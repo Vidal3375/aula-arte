@@ -21,7 +21,7 @@ Funciona en **iPhone, iPad y Android** (y en el ordenador), se puede **añadir a
 - Tras cada respuesta, **explicación** sacada de tus apuntes. En las preguntas de órdenes, partes del templo, teatro y postura aparece además el **esquema** correspondiente.
 - Al final: nota, estrellas, **lista de fallos** y botón para **repetir solo los fallos**.
 - **Fichas de las 14 obras** del listado PAU, con foto ampliable, datos y frase clave.
-- Partidas de 10 o 20 preguntas (en el Repaso general, también **Todas**). Las preguntas y las respuestas se barajan en cada partida.
+- Partidas de 10 o 20 preguntas. El Repaso general se juega entero: 75 preguntas seguidas. Las preguntas y las respuestas se barajan en cada partida.
 - Récord por juego y nivel guardado **solo en el dispositivo del alumno**. No se envía ningún dato a ningún sitio y no hace falta registrarse.
 
 ---
@@ -120,7 +120,11 @@ Las preguntas con imagen se crean solas a partir de la lista `obras` del mismo a
 - **30 con la foto de una obra**: 24 «¿Qué obra es esta?» y 6 «¿A qué arte pertenece esta obra?». Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`), y salen en el juego **Identifica la obra**.
 - **45 de texto**, copiadas tal cual de cada unidad (11 o 12 por unidad). El campo `unidad` indica de cuál; 2 llevan además una imagen junto al enunciado.
 
-Como lleva `preguntasFijas: true`, la app **no crea preguntas automáticas** con sus obras: solo usa las 75 de la lista. Con **Todas** y el juego **Repaso mezclado** salen las 75 seguidas; los demás juegos muestran solo las de su tema.
+Se juega de otra forma que las demás actividades:
+
+- `preguntasFijas: true`: la app **no crea preguntas automáticas** con sus obras; solo usa las 75 de la lista.
+- `partidaDirecta: true`: al tocar la actividad en la portada **empieza directamente una partida con las 75 preguntas**, barajadas, sin elegir juego ni número de preguntas. Al salir o al terminar se vuelve a la portada.
+- `nivelFijo: "extremo"`: la partida se juega y se puntúa en **nivel Extremo**, sea cual sea el nivel que el alumno eligió en otras actividades. Es la etiqueta de la partida y de su récord; las preguntas no cambian.
 
 ---
 
