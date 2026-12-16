@@ -1,7 +1,7 @@
 /* Service worker: guarda la app en el dispositivo para que funcione sin conexión.
    IMPORTANTE: cada vez que cambies algo, sube el número de VERSION (v1 → v2…)
    para que los alumnos reciban la versión nueva. */
-const VERSION = "aula-arte-v4";
+const VERSION = "aula-arte-v5";
 const ARCHIVOS = [
   "./", "./index.html", "./estilos.css", "./js/app.js", "./manifest.webmanifest",
   "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png",
@@ -68,6 +68,10 @@ const ARCHIVOS = [
   "./img/islamico/santa-sofia.jpg",
   "./img/islamico/torre-san-martin.jpg",
   "./datos/arte-romanico.js",
+  "./datos/repaso-general.js",
+  "./img/repaso/pantocrator-leon.jpg",
+  "./img/repaso/pantocrator-segovia.jpg",
+  "./img/repaso/pantocrator-toledo.jpg",
   "./img/esquemas-romanico/camino.jpg",
   "./img/esquemas-romanico/conques.jpg",
   "./img/esquemas-romanico/planta-fromista.jpg",

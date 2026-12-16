@@ -136,14 +136,40 @@
 
   function pieEsquema(e) { return e ? e.pie + (e.credito ? " " + e.credito : "") : ""; }
 
+  // Imagen de una clave: una obra de la lista "obras" o un elemento de "esquemas"
+  function imagenDe(act, clave) {
+    var o = act.obras.filter(function (x) { return x.id === clave; })[0];
+    if (o) return { img: imgObra(act, o), nombre: o.nombre, obra: o };
+    var e = (act.esquemas || {})[clave];
+    return e ? { img: e.img, nombre: e.titulo || e.pie } : null;
+  }
+
   function preguntaTexto(act, q) {
+    // "imagenes" (opcional): las opciones son imágenes. La primera clave es la de la respuesta
+    // correcta y las demás van en el orden de "incorrectas".
+    if (q.imagenes) {
+      var textos = [q.correcta].concat(q.incorrectas);
+      var correctaImg = imagenDe(act, q.imagenes[0]);
+      return {
+        tipo: "imagenes", etiqueta: "Identifica la obra", enunciado: q.texto,
+        obra: correctaImg && correctaImg.obra,
+        opciones: barajar(q.imagenes.map(function (clave, k) {
+          return { img: imagenDe(act, clave).img, nombre: textos[k], ok: k === 0 };
+        })),
+        solucion: q.correcta,
+        explicacion: q.explicacion
+      };
+    }
     // "imagen" (opcional): muestra un esquema o una foto de detalle junto al enunciado
     var foto = q.imagen && act.esquemas ? act.esquemas[q.imagen] : null;
+    // "obra" (opcional): muestra la foto de una obra de la lista "obras" junto al enunciado
+    var obra = q.obra ? act.obras.filter(function (o) { return o.id === q.obra; })[0] : null;
     return {
-      tipo: foto ? "imagen" : "texto",
-      img: foto ? foto.img : null,
-      pieImg: foto ? pieEsquema(foto) : null,
-      etiqueta: { estilo: "Rasgos de estilo", etapas: "Etapas", contexto: "Contexto histórico" }[q.tema] || "",
+      tipo: foto || obra ? "imagen" : "texto",
+      img: obra ? imgObra(act, obra) : foto ? foto.img : null,
+      pieImg: obra ? creditoObra(obra) : foto ? pieEsquema(foto) : null,
+      obra: obra || undefined,
+      etiqueta: { obras: "Identifica la obra", estilo: "Rasgos de estilo", etapas: "Etapas", contexto: "Contexto histórico" }[q.tema] || "",
       enunciado: q.texto,
       opciones: barajar([{ texto: q.correcta, ok: true }].concat(q.incorrectas.map(function (t) { return { texto: t, ok: false }; }))),
       solucion: q.correcta,
@@ -157,6 +183,8 @@
   function fabricas(act, modo, nivel) {
     var res = [];
     function obrasCon(gen, filtro, extra) {
+      // Actividades con "preguntasFijas": solo se usan sus preguntas, sin crear preguntas con las obras
+      if (act.preguntasFijas) return;
       act.obras.forEach(function (o) {
         if (filtro && !filtro(o)) return;
         res.push({ clave: gen + ":" + o.id, obra: o.id, crear: function () { return GEN[gen](act, o, extra); } });
@@ -177,6 +205,7 @@
       if (nivel === "basico") { obrasCon("obra", null, false); obrasCon("imagenes", null, false); }
       if (nivel === "normal") { obrasCon("obra", null, true); obrasCon("imagenes", null, true); obrasCon("autor", conAutor); }
       if (nivel === "extremo") { obrasCon("lugar"); obrasCon("autor", conAutor); }
+      textos("obras");
     }
     if (modo === "etapas" || modo === "mezcla") {
       if (nivel === "basico") obrasCon("periodoAmplio", noSevero);
@@ -192,7 +221,19 @@
     return res;
   }
 
+  // Preguntas por partida. Las actividades con "partidaDirecta" se juegan enteras (0 = todas).
+  function cuantasPara(act) {
+    if (act.partidaDirecta) return 0;
+    var n = leer("cuantas", 10);
+    return n === 20 ? 20 : 10;
+  }
+  // Nivel de la partida: el fijo de la actividad ("nivelFijo") o el que eligió el alumno
+  function nivelPara(act) { return act.nivelFijo || leer("nivel", "normal"); }
+  // Adónde vuelve el alumno al salir de una partida o de las fichas
+  function inicioDe(actId) { return ACTIVIDADES[actId].partidaDirecta ? "#/" : "#/a/" + actId; }
+
   function crearRonda(act, modo, nivel, cuantas) {
+    if (!cuantas) cuantas = Infinity;
     var lista = barajar(fabricas(act, modo, nivel));
     // Si no hay suficientes de este nivel, se completa con los otros niveles
     if (lista.length < cuantas) {
@@ -226,7 +267,9 @@
       var a = ACTIVIDADES[id];
       var obraPortada = (a.obras || []).filter(function (o) { return o.id === a.portada; })[0] || (a.obras || [])[0];
       var portada = obraPortada ? imgObra(a, obraPortada) : "";
-      html += '<button class="tarjeta actividad" data-ir="#/a/' + esc(id) + '">' +
+      // "partidaDirecta": la tarjeta abre directamente la partida, sin elegir juego ni nivel
+      var destino = a.partidaDirecta ? "#/a/" + id + "/jugar/mezcla" : "#/a/" + id;
+      html += '<button class="tarjeta actividad" data-ir="' + esc(destino) + '">' +
         (portada ? '<img src="' + esc(portada) + '" alt="">' : "") +
         '<div><h3>' + esc(a.titulo) + '</h3><p>' + esc(a.subtitulo || "") + '</p></div></button>';
     });
@@ -241,7 +284,7 @@
   function pantallaActividad(id) {
     var act = ACTIVIDADES[id];
     var nivel = leer("nivel", "normal");
-    var cuantas = leer("cuantas", 10);
+    var cuantas = cuantasPara(act);
     var html = '<main class="pantalla estrecha" style="--nivel:' + colorNivel(nivel) + '">' +
       '<div class="barra"><button class="boton-icono" data-ir="#/" aria-label="Volver al inicio">‹</button><h2>' + esc(act.titulo) + '</h2></div>' +
       '<div class="greca" aria-hidden="true"></div>' +
@@ -347,7 +390,7 @@
     }
 
     var html = '<main class="pantalla estrecha" style="--nivel:' + colorNivel(p.nivel) + '">' +
-      '<div class="barra"><button class="boton-icono" data-ir="#/a/' + esc(p.actId) + '" aria-label="Volver">‹</button><h2>Resultado</h2></div>' +
+      '<div class="barra"><button class="boton-icono" data-ir="' + esc(inicioDe(p.actId)) + '" aria-label="Volver">‹</button><h2>Resultado</h2></div>' +
       '<div class="tarjeta resultado">' +
       '<div class="nota">' + p.aciertos + '<small> / ' + total + '</small></div>' +
       '<div class="estrellas" aria-label="' + estrellas + ' de 3 estrellas">' + "★★★".slice(0, estrellas) + '<span style="opacity:.25">' + "★★★".slice(0, 3 - estrellas) + '</span></div>' +
@@ -374,7 +417,7 @@
   function pantallaFichas(id) {
     var act = ACTIVIDADES[id];
     var html = '<main class="pantalla">' +
-      '<div class="barra"><button class="boton-icono" data-ir="#/a/' + esc(id) + '" aria-label="Volver">‹</button><h2>Fichas · ' + esc(act.titulo) + '</h2></div>' +
+      '<div class="barra"><button class="boton-icono" data-ir="' + esc(inicioDe(id)) + '" aria-label="Volver">‹</button><h2>Fichas · ' + esc(act.titulo) + '</h2></div>' +
       '<div class="greca" aria-hidden="true"></div><div class="galeria">';
     act.obras.forEach(function (o) {
       html += '<button class="tarjeta ficha-mini" data-ir="#/a/' + esc(id) + '/fichas/' + esc(o.id) + '">' +
@@ -487,6 +530,9 @@
         html = pantallaJuego();
       } else if (partes[2] === "fichas") {
         html = partes[3] ? pantallaFicha(id, partes[3]) : pantallaFichas(id);
+      } else if (ACTIVIDADES[id].partidaDirecta) {
+        partida = null;
+        html = pantallaInicio();
       } else {
         partida = null;
         html = pantallaActividad(id);
@@ -494,6 +540,7 @@
     } else if (partes[0] === "creditos") {
       html = pantallaCreditos();
     } else {
+      partida = null;
       html = pantallaInicio();
     }
     app.innerHTML = html;
@@ -505,10 +552,10 @@
   }
 
   function nuevaPartida(actId, modo, preguntas) {
-    var nivel = leer("nivel", "normal");
+    var nivel = nivelPara(ACTIVIDADES[actId]);
     partida = {
       actId: actId, modo: modo, nivel: nivel,
-      preguntas: preguntas || crearRonda(ACTIVIDADES[actId], modo, nivel, leer("cuantas", 10)),
+      preguntas: preguntas || crearRonda(ACTIVIDADES[actId], modo, nivel, cuantasPara(ACTIVIDADES[actId])),
       i: 0, aciertos: 0, respondida: false, elegida: null, fallos: [], esRepaso: !!preguntas
     };
   }
@@ -557,7 +604,7 @@
 
     if (b.hasAttribute("data-salir") && partida) {
       if (partida.i === 0 && !partida.respondida || confirm("¿Salir de la partida? Se perderá el progreso.")) {
-        ir("#/a/" + partida.actId);
+        ir(inicioDe(partida.actId));
       }
       return;
     }

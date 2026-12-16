@@ -3,7 +3,7 @@
 App web gratuita para que los alumnos repasen Historia del Arte jugando.
 Funciona en **iPhone, iPad y Android** (y en el ordenador), se puede **añadir a la pantalla de inicio** como una app más y, una vez abierta, **funciona sin conexión**.
 
-**Actividades: El arte griego, El arte romano y El arte islámico y mudéjar** (temario PAU, Comunitat Valenciana).
+**Actividades: El arte griego, El arte romano, El arte islámico y mudéjar, El arte románico y un Repaso general** de todo lo anterior (temario PAU, Comunitat Valenciana).
 
 ---
 
@@ -21,7 +21,7 @@ Funciona en **iPhone, iPad y Android** (y en el ordenador), se puede **añadir a
 - Tras cada respuesta, **explicación** sacada de tus apuntes. En las preguntas de órdenes, partes del templo, teatro y postura aparece además el **esquema** correspondiente.
 - Al final: nota, estrellas, **lista de fallos** y botón para **repetir solo los fallos**.
 - **Fichas de las 14 obras** del listado PAU, con foto ampliable, datos y frase clave.
-- Partidas de 10 o 20 preguntas. Las preguntas y las respuestas se barajan en cada partida.
+- Partidas de 10 o 20 preguntas. El Repaso general se juega entero: 75 preguntas seguidas. Las preguntas y las respuestas se barajan en cada partida.
 - Récord por juego y nivel guardado **solo en el dispositivo del alumno**. No se envía ningún dato a ningún sitio y no hace falta registrarse.
 
 ---
@@ -113,6 +113,25 @@ Las preguntas con imagen se crean solas a partir de la lista `obras` del mismo a
 
 ---
 
+## El Repaso general
+
+`datos/repaso-general.js` tiene **75 preguntas fijas**, todas sacadas de las otras cuatro actividades:
+
+Todas son de **nivel Extremo**:
+
+- **30 de identificar obras**, con opciones de obras parecidas de la misma unidad:
+  - 29 «¿Qué obra es esta?» con la foto de la obra. Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`).
+  - 1 «¿Cuál de estas imágenes es el Pantocrátor de San Clemente de Tahull?», con **cuatro imágenes como opciones**. Lleva `imagenes: [...]`: la primera clave es la respuesta correcta y las demás van en el orden de `incorrectas`. Las otras tres pinturas (San Isidoro de León, San Justo de Segovia y el Cristo de la Luz de Toledo) están en `img/repaso/`; son fotos de Wikimedia Commons, y su nombre, autor y licencia son los de la ficha de cada archivo.
+- **45 de texto** de nivel Extremo, copiadas tal cual de cada unidad (11 o 12 por unidad). El campo `unidad` indica de cuál; 3 llevan además la imagen de una planta junto al enunciado.
+
+Se juega de otra forma que las demás actividades:
+
+- `preguntasFijas: true`: la app **no crea preguntas automáticas** con sus obras; solo usa las 75 de la lista.
+- `partidaDirecta: true`: al tocar la actividad en la portada **empieza directamente una partida con las 75 preguntas**, barajadas, sin elegir juego ni número de preguntas. Al salir o al terminar se vuelve a la portada.
+- `nivelFijo: "extremo"`: la partida se juega y se puntúa en **nivel Extremo**, sea cual sea el nivel que el alumno eligió en otras actividades. Es la etiqueta de la partida y de su récord; las preguntas no cambian.
+
+---
+
 ## Cómo probarla en tu ordenador antes de subirla
 
 Abre la app **Terminal**, entra en la carpeta y arranca un pequeño servidor:
@@ -138,6 +157,8 @@ Abre <http://localhost:8000> en el navegador. Para pararlo, pulsa `Ctrl + C` en 
 | `img/esquemas/` | Esquemas del templo, los órdenes, el teatro y la postura |
 | `datos/arte-romano.js`, `img/romano/`, `img/esquemas-romano/` | Actividad de arte romano |
 | `datos/arte-islamico.js`, `img/islamico/`, `img/esquemas-islamico/` | Actividad de arte islámico y mudéjar: 4 obras PAU + 2 extras, plantas y fotos de detalle |
+| `datos/arte-romanico.js`, `img/romanico/`, `img/esquemas-romanico/` | Actividad de arte románico: 4 obras PAU + 6 de apoyo, plantas y esquemas |
+| `datos/repaso-general.js`, `img/repaso/` | **Repaso general**: 75 preguntas fijas de las cuatro unidades (usa las fotos y esquemas de las otras actividades y tres pantocrátores de Wikimedia Commons) |
 | `manifest.webmanifest` | Nombre e icono al instalarla |
 | `sw.js` | Guarda la app en el móvil para usarla sin conexión |
 | `icon*.png`, `icon.svg` | Iconos |
