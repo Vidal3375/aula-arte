@@ -117,8 +117,10 @@ Las preguntas con imagen se crean solas a partir de la lista `obras` del mismo a
 
 `datos/repaso-general.js` tiene **75 preguntas fijas**, todas sacadas de las otras cuatro actividades:
 
-- **30 con la foto de una obra**: 24 «¿Qué obra es esta?» y 6 «¿A qué arte pertenece esta obra?». Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`), y salen en el juego **Identifica la obra**.
-- **45 de texto**, copiadas tal cual de cada unidad (11 o 12 por unidad). El campo `unidad` indica de cuál; 2 llevan además una imagen junto al enunciado.
+Todas son de **nivel Extremo**:
+
+- **30 con la foto de una obra** («¿Qué obra es esta?»), con opciones de obras parecidas de la misma unidad. Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`).
+- **45 de texto** de nivel Extremo, copiadas tal cual de cada unidad (11 o 12 por unidad). El campo `unidad` indica de cuál; 3 llevan además la imagen de una planta junto al enunciado.
 
 Se juega de otra forma que las demás actividades:
 
