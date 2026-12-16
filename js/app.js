@@ -139,11 +139,14 @@
   function preguntaTexto(act, q) {
     // "imagen" (opcional): muestra un esquema o una foto de detalle junto al enunciado
     var foto = q.imagen && act.esquemas ? act.esquemas[q.imagen] : null;
+    // "obra" (opcional): muestra la foto de una obra de la lista "obras" junto al enunciado
+    var obra = q.obra ? act.obras.filter(function (o) { return o.id === q.obra; })[0] : null;
     return {
-      tipo: foto ? "imagen" : "texto",
-      img: foto ? foto.img : null,
-      pieImg: foto ? pieEsquema(foto) : null,
-      etiqueta: { estilo: "Rasgos de estilo", etapas: "Etapas", contexto: "Contexto histórico" }[q.tema] || "",
+      tipo: foto || obra ? "imagen" : "texto",
+      img: obra ? imgObra(act, obra) : foto ? foto.img : null,
+      pieImg: obra ? creditoObra(obra) : foto ? pieEsquema(foto) : null,
+      obra: obra || undefined,
+      etiqueta: { obras: "Identifica la obra", estilo: "Rasgos de estilo", etapas: "Etapas", contexto: "Contexto histórico" }[q.tema] || "",
       enunciado: q.texto,
       opciones: barajar([{ texto: q.correcta, ok: true }].concat(q.incorrectas.map(function (t) { return { texto: t, ok: false }; }))),
       solucion: q.correcta,
@@ -157,6 +160,8 @@
   function fabricas(act, modo, nivel) {
     var res = [];
     function obrasCon(gen, filtro, extra) {
+      // Actividades con "preguntasFijas": solo se usan sus preguntas, sin crear preguntas con las obras
+      if (act.preguntasFijas) return;
       act.obras.forEach(function (o) {
         if (filtro && !filtro(o)) return;
         res.push({ clave: gen + ":" + o.id, obra: o.id, crear: function () { return GEN[gen](act, o, extra); } });
@@ -177,6 +182,7 @@
       if (nivel === "basico") { obrasCon("obra", null, false); obrasCon("imagenes", null, false); }
       if (nivel === "normal") { obrasCon("obra", null, true); obrasCon("imagenes", null, true); obrasCon("autor", conAutor); }
       if (nivel === "extremo") { obrasCon("lugar"); obrasCon("autor", conAutor); }
+      textos("obras");
     }
     if (modo === "etapas" || modo === "mezcla") {
       if (nivel === "basico") obrasCon("periodoAmplio", noSevero);
@@ -192,7 +198,14 @@
     return res;
   }
 
+  // Preguntas por partida. 0 = todas (solo en actividades con "preguntasFijas")
+  function cuantasPara(act) {
+    var n = leer("cuantas", 10);
+    return n === 0 && !act.preguntasFijas ? 10 : n;
+  }
+
   function crearRonda(act, modo, nivel, cuantas) {
+    if (!cuantas) cuantas = Infinity;
     var lista = barajar(fabricas(act, modo, nivel));
     // Si no hay suficientes de este nivel, se completa con los otros niveles
     if (lista.length < cuantas) {
@@ -241,7 +254,7 @@
   function pantallaActividad(id) {
     var act = ACTIVIDADES[id];
     var nivel = leer("nivel", "normal");
-    var cuantas = leer("cuantas", 10);
+    var cuantas = cuantasPara(act);
     var html = '<main class="pantalla estrecha" style="--nivel:' + colorNivel(nivel) + '">' +
       '<div class="barra"><button class="boton-icono" data-ir="#/" aria-label="Volver al inicio">‹</button><h2>' + esc(act.titulo) + '</h2></div>' +
       '<div class="greca" aria-hidden="true"></div>' +
@@ -252,8 +265,8 @@
         esc(n.nombre) + '<small>' + esc(n.desc) + '</small></button>';
     });
     html += '</div><div class="opciones-ronda">Preguntas por partida:';
-    [10, 20].forEach(function (n) {
-      html += '<button data-cuantas="' + n + '" aria-pressed="' + (n === cuantas) + '">' + n + '</button>';
+    (act.preguntasFijas ? [10, 20, 0] : [10, 20]).forEach(function (n) {
+      html += '<button data-cuantas="' + n + '" aria-pressed="' + (n === cuantas) + '">' + (n || "Todas") + '</button>';
     });
     html += '</div><h2 class="seccion">Elige un juego</h2><div class="lista">';
     MODOS.forEach(function (m) {
@@ -508,7 +521,7 @@
     var nivel = leer("nivel", "normal");
     partida = {
       actId: actId, modo: modo, nivel: nivel,
-      preguntas: preguntas || crearRonda(ACTIVIDADES[actId], modo, nivel, leer("cuantas", 10)),
+      preguntas: preguntas || crearRonda(ACTIVIDADES[actId], modo, nivel, cuantasPara(ACTIVIDADES[actId])),
       i: 0, aciertos: 0, respondida: false, elegida: null, fallos: [], esRepaso: !!preguntas
     };
   }
