@@ -119,7 +119,9 @@ Las preguntas con imagen se crean solas a partir de la lista `obras` del mismo a
 
 Todas son de **nivel Extremo**:
 
-- **30 con la foto de una obra** («¿Qué obra es esta?»), con opciones de obras parecidas de la misma unidad. Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`).
+- **30 de identificar obras**, con opciones de obras parecidas de la misma unidad:
+  - 29 «¿Qué obra es esta?» con la foto de la obra. Llevan `tema: "obras"` y `obra: "griego-partenon"` (la clave de su lista `obras`).
+  - 1 «¿Cuál de estas imágenes es el Pantocrátor de San Clemente de Tahull?», con **cuatro imágenes como opciones**. Lleva `imagenes: [...]`: la primera clave es la respuesta correcta y las demás van en el orden de `incorrectas`. Las otras tres pinturas (San Isidoro de León, San Justo de Segovia y el Cristo de la Luz de Toledo) están en `img/repaso/`; son fotos de Wikimedia Commons, y su nombre, autor y licencia son los de la ficha de cada archivo.
 - **45 de texto** de nivel Extremo, copiadas tal cual de cada unidad (11 o 12 por unidad). El campo `unidad` indica de cuál; 3 llevan además la imagen de una planta junto al enunciado.
 
 Se juega de otra forma que las demás actividades:
@@ -156,7 +158,7 @@ Abre <http://localhost:8000> en el navegador. Para pararlo, pulsa `Ctrl + C` en 
 | `datos/arte-romano.js`, `img/romano/`, `img/esquemas-romano/` | Actividad de arte romano |
 | `datos/arte-islamico.js`, `img/islamico/`, `img/esquemas-islamico/` | Actividad de arte islámico y mudéjar: 4 obras PAU + 2 extras, plantas y fotos de detalle |
 | `datos/arte-romanico.js`, `img/romanico/`, `img/esquemas-romanico/` | Actividad de arte románico: 4 obras PAU + 6 de apoyo, plantas y esquemas |
-| `datos/repaso-general.js` | **Repaso general**: 75 preguntas fijas de las cuatro unidades (usa las fotos y esquemas de las otras actividades) |
+| `datos/repaso-general.js`, `img/repaso/` | **Repaso general**: 75 preguntas fijas de las cuatro unidades (usa las fotos y esquemas de las otras actividades y tres pantocrátores de Wikimedia Commons) |
 | `manifest.webmanifest` | Nombre e icono al instalarla |
 | `sw.js` | Guarda la app en el móvil para usarla sin conexión |
 | `icon*.png`, `icon.svg` | Iconos |

@@ -40,6 +40,9 @@ window.ACTIVIDADES["repaso-general"] = {
   autoresExtra: [],
 
   esquemas: {
+    "pantocrator-leon": {"img":"img/repaso/pantocrator-leon.jpg","titulo":"Cristo en Majestad del Panteón Real de San Isidoro (León)","pie":"Bóveda central del Panteón Real de San Isidoro de León: Cristo en Majestad y el Tetramorfos.","credito":"Foto: José Luis Filpo Cabana · CC BY 3.0 · Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Pante%C3%B3n_Real,_Bas%C3%ADlica_de_San_Isidoro_de_Le%C3%B3n._B%C3%B3veda.jpg"},
+    "pantocrator-segovia": {"img":"img/repaso/pantocrator-segovia.jpg","titulo":"Pantocrátor de la iglesia de San Justo (Segovia)","pie":"Pintura mural de la iglesia de San Justo de Segovia.","credito":"Foto: Zarateman · CC0 · Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Segovia_-_San_Justo_21.jpg"},
+    "pantocrator-toledo": {"img":"img/repaso/pantocrator-toledo.jpg","titulo":"Pantocrátor del Cristo de la Luz (Toledo)","pie":"Fresco del Pantocrátor en el Cristo de la Luz de Toledo.","credito":"Foto: Ecelan · CC BY-SA 3.0 es · Wikimedia Commons.","url":"https://commons.wikimedia.org/wiki/File:Toledo_-_Cristo_de_la_Luz_-_Fresco_-_Pant%C3%B3crator.JPG"},
     "griego-postura": {"img":"img/esquemas/postura.jpg","pie":"Evolución de la postura: arcaico, contrapposto y curva praxiteliana."},
     "romano-estilos": {"img":"img/esquemas-romano/estilos.jpg","pie":"Los cuatro estilos de la pintura pompeyana."},
     "islamico-planta-alhambra": {"img":"img/esquemas-islamico/planta-alhambra.jpg","titulo":"Plano general de la Alhambra","pie":"La Alhambra. 1 Alcazaba · 2 Puerta de la Justicia · 3 Mexuar · 4 Palacio de Comares · 5 Palacio de los Leones · 6 Palacio de Carlos V · 7 Partal · 8 Iglesia de Santa María · 9 Generalife.","credito":"Plano: R Prazeres (Wikimedia Commons, CC BY-SA 4.0). Números añadidos.","url":"https://commons.wikimedia.org/wiki/File:Alhambra_general_plan_(blank).png"},
@@ -738,11 +741,11 @@ window.ACTIVIDADES["repaso-general"] = {
     {
       tema: "obras",
       nivel: "extremo",
-      obra: "romanico-tahull",
-      texto: "¿Qué obra es esta?",
+      texto: "¿Cuál de estas imágenes es el Pantocrátor de San Clemente de Tahull?",
       correcta: "Pantocrátor de San Clemente de Tahull",
-      incorrectas: ["Catedral de Santiago de Compostela","San Sernín de Toulouse","Catedral de Espira"],
-      explicacion: "Pantocrátor de San Clemente de Tahull (Maestro de Tahull, h. 1123). Dios presente sobre el altar: la cumbre de la pintura románica bizantinizante."
+      incorrectas: ["Cristo en Majestad del Panteón Real de San Isidoro (León)","Pantocrátor de la iglesia de San Justo (Segovia)","Pantocrátor del Cristo de la Luz (Toledo)"],
+      imagenes: ["romanico-tahull","pantocrator-leon","pantocrator-segovia","pantocrator-toledo"],
+      explicacion: "Pantocrátor de San Clemente de Tahull (Maestro de Tahull, h. 1123). Pantocrátor en mandorla con colores planos, líneas negras gruesas y frontalidad. Dios presente sobre el altar: la cumbre de la pintura románica bizantinizante."
     },
     {
       tema: "obras",

@@ -136,7 +136,30 @@
 
   function pieEsquema(e) { return e ? e.pie + (e.credito ? " " + e.credito : "") : ""; }
 
+  // Imagen de una clave: una obra de la lista "obras" o un elemento de "esquemas"
+  function imagenDe(act, clave) {
+    var o = act.obras.filter(function (x) { return x.id === clave; })[0];
+    if (o) return { img: imgObra(act, o), nombre: o.nombre, obra: o };
+    var e = (act.esquemas || {})[clave];
+    return e ? { img: e.img, nombre: e.titulo || e.pie } : null;
+  }
+
   function preguntaTexto(act, q) {
+    // "imagenes" (opcional): las opciones son imágenes. La primera clave es la de la respuesta
+    // correcta y las demás van en el orden de "incorrectas".
+    if (q.imagenes) {
+      var textos = [q.correcta].concat(q.incorrectas);
+      var correctaImg = imagenDe(act, q.imagenes[0]);
+      return {
+        tipo: "imagenes", etiqueta: "Identifica la obra", enunciado: q.texto,
+        obra: correctaImg && correctaImg.obra,
+        opciones: barajar(q.imagenes.map(function (clave, k) {
+          return { img: imagenDe(act, clave).img, nombre: textos[k], ok: k === 0 };
+        })),
+        solucion: q.correcta,
+        explicacion: q.explicacion
+      };
+    }
     // "imagen" (opcional): muestra un esquema o una foto de detalle junto al enunciado
     var foto = q.imagen && act.esquemas ? act.esquemas[q.imagen] : null;
     // "obra" (opcional): muestra la foto de una obra de la lista "obras" junto al enunciado
